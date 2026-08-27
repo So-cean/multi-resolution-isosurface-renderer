@@ -2,15 +2,16 @@
 
 ## M0 · Repository bootstrap
 
-- Native CMake target and optional backend switches.
-- Browser WebGPU/WGSL proof of life.
-- Automated native and web builds.
+- [x] Native CMake target and optional backend switches.
+- [x] Browser WebGPU/WGSL proof of life.
+- [x] Automated native and web builds.
 
 ## M1 · Correctness baseline
 
-- Formalize camera, transfer-function, interpolation, and compositing behavior.
-- Add deterministic CPU reference images and image-difference tests.
-- Port the original procedural and small VDB-derived scenes.
+- [ ] Formalize camera, transfer-function, interpolation, and compositing behavior.
+- [x] Add a deterministic CPU scalar-field and trilinear-sampling reference.
+- [ ] Add CPU reference images and image-difference tests.
+- [ ] Port the original small VDB-derived scenes.
 
 ## M2 · Data pipeline
 
@@ -20,9 +21,12 @@
 
 ## M3 · GPU backends
 
-- CUDA ray-marching backend with profiling benchmarks.
-- Vulkan compute backend with validation-layer coverage.
-- WebGPU backend using the same packed layouts and golden scenes.
+- [x] CUDA device path with a CPU/GPU volume-generation correctness check.
+- [ ] CUDA ray-marching backend with profiling benchmarks.
+- [x] Vulkan instance and physical-device selection.
+- [ ] Vulkan compute backend with validation-layer coverage.
+- [x] WebGPU dense 3D-texture ray marching.
+- [ ] WebGPU sparse-brick traversal using the same packed layouts and golden scenes.
 
 ## M4 · Rendering quality and performance
 
@@ -35,4 +39,3 @@
 - Dataset picker, camera controls, metrics, and graceful capability checks.
 - Static deployment with compressed sample datasets.
 - Cross-browser visual regression and performance budgets.
-

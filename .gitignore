@@ -1,5 +1,6 @@
 # Build output
 build/
+build-*/
 cmake-build-*/
 out/
 
@@ -16,4 +17,3 @@ Thumbs.db
 # Generated datasets and captures
 assets/generated/
 captures/
-

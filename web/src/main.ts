@@ -1,5 +1,6 @@
 import './style.css';
 import shaderSource from './shader.wgsl?raw';
+import { createReferenceVolume } from './volume';
 
 function requireElement<T extends Element>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -30,6 +31,28 @@ async function start(): Promise<void> {
   const context: GPUCanvasContext = maybeContext;
 
   const format = navigator.gpu.getPreferredCanvasFormat();
+  const volume = createReferenceVolume(64);
+  const volumeTexture = device.createTexture({
+    label: 'reference scalar volume',
+    size: [volume.size, volume.size, volume.size],
+    dimension: '3d',
+    format: 'rgba8unorm',
+    usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST,
+  });
+  device.queue.writeTexture(
+    { texture: volumeTexture },
+    volume.rgba8,
+    { bytesPerRow: volume.size * 4, rowsPerImage: volume.size },
+    [volume.size, volume.size, volume.size],
+  );
+  const volumeSampler = device.createSampler({
+    label: 'trilinear volume sampler',
+    addressModeU: 'clamp-to-edge',
+    addressModeV: 'clamp-to-edge',
+    addressModeW: 'clamp-to-edge',
+    magFilter: 'linear',
+    minFilter: 'linear',
+  });
   const uniformBuffer = device.createBuffer({
     label: 'frame uniforms',
     size: 16,
@@ -46,7 +69,11 @@ async function start(): Promise<void> {
   });
   const bindGroup = device.createBindGroup({
     layout: pipeline.getBindGroupLayout(0),
-    entries: [{ binding: 0, resource: { buffer: uniformBuffer } }],
+    entries: [
+      { binding: 0, resource: { buffer: uniformBuffer } },
+      { binding: 1, resource: volumeTexture.createView() },
+      { binding: 2, resource: volumeSampler },
+    ],
   });
 
   function resize(): void {
@@ -85,7 +112,7 @@ async function start(): Promise<void> {
 
   resize();
   window.addEventListener('resize', resize);
-  status.textContent = 'WebGPU active · procedural volume';
+  status.textContent = `WebGPU active · ${volume.size}³ volume texture`;
   requestAnimationFrame(frame);
 }
 
