@@ -1,0 +1,19 @@
+# Build output
+build/
+cmake-build-*/
+out/
+
+# Web dependencies and bundles
+web/node_modules/
+web/dist/
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Generated datasets and captures
+assets/generated/
+captures/
+

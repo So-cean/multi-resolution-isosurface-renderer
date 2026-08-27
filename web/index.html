@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Interactive multi-resolution iso-surface rendering with WebGPU" />
+    <title>IsoViz · WebGPU</title>
+  </head>
+  <body>
+    <main>
+      <canvas id="viewport" aria-label="WebGPU iso-surface viewport"></canvas>
+      <section class="panel">
+        <p class="eyebrow">WEBGPU EXPERIMENT</p>
+        <h1>IsoViz</h1>
+        <p>Real-time iso-surface ray marching. This first milestone renders a procedural scalar field.</p>
+        <label>
+          Iso value
+          <output id="iso-output">0.00</output>
+          <input id="iso" type="range" min="-0.35" max="0.35" value="0" step="0.01" />
+        </label>
+        <p id="status" role="status">Starting WebGPU…</p>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
+

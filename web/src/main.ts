@@ -1,0 +1,95 @@
+import './style.css';
+import shaderSource from './shader.wgsl?raw';
+
+function requireElement<T extends Element>(selector: string): T {
+  const element = document.querySelector<T>(selector);
+  if (!element) throw new Error(`Required UI element is missing: ${selector}`);
+  return element;
+}
+
+const canvas = requireElement<HTMLCanvasElement>('#viewport');
+const status = requireElement<HTMLParagraphElement>('#status');
+const isoInput = requireElement<HTMLInputElement>('#iso');
+const isoOutput = requireElement<HTMLOutputElement>('#iso-output');
+
+async function start(): Promise<void> {
+  if (!navigator.gpu) {
+    status.textContent = 'WebGPU is unavailable in this browser.';
+    return;
+  }
+
+  const adapter = await navigator.gpu.requestAdapter();
+  if (!adapter) {
+    status.textContent = 'No compatible GPU adapter was found.';
+    return;
+  }
+
+  const device = await adapter.requestDevice();
+  const maybeContext = canvas.getContext('webgpu');
+  if (!maybeContext) throw new Error('Could not create a WebGPU canvas context.');
+  const context: GPUCanvasContext = maybeContext;
+
+  const format = navigator.gpu.getPreferredCanvasFormat();
+  const uniformBuffer = device.createBuffer({
+    label: 'frame uniforms',
+    size: 16,
+    usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
+  });
+
+  const module = device.createShaderModule({ label: 'iso-surface shader', code: shaderSource });
+  const pipeline = device.createRenderPipeline({
+    label: 'iso-surface pipeline',
+    layout: 'auto',
+    vertex: { module, entryPoint: 'vertexMain' },
+    fragment: { module, entryPoint: 'fragmentMain', targets: [{ format }] },
+    primitive: { topology: 'triangle-list' },
+  });
+  const bindGroup = device.createBindGroup({
+    layout: pipeline.getBindGroupLayout(0),
+    entries: [{ binding: 0, resource: { buffer: uniformBuffer } }],
+  });
+
+  function resize(): void {
+    const scale = Math.min(window.devicePixelRatio, 2);
+    canvas.width = Math.max(1, Math.floor(canvas.clientWidth * scale));
+    canvas.height = Math.max(1, Math.floor(canvas.clientHeight * scale));
+    context.configure({ device, format, alphaMode: 'opaque' });
+  }
+
+  const startedAt = performance.now();
+  function frame(now: number): void {
+    const isoValue = Number(isoInput!.value);
+    isoOutput!.value = isoValue.toFixed(2);
+    device.queue.writeBuffer(
+      uniformBuffer,
+      0,
+      new Float32Array([canvas.width, canvas.height, (now - startedAt) / 1000, isoValue]),
+    );
+
+    const encoder = device.createCommandEncoder({ label: 'frame encoder' });
+    const pass = encoder.beginRenderPass({
+      colorAttachments: [{
+        view: context.getCurrentTexture().createView(),
+        clearValue: { r: 0.01, g: 0.02, b: 0.02, a: 1 },
+        loadOp: 'clear',
+        storeOp: 'store',
+      }],
+    });
+    pass.setPipeline(pipeline);
+    pass.setBindGroup(0, bindGroup);
+    pass.draw(3);
+    pass.end();
+    device.queue.submit([encoder.finish()]);
+    requestAnimationFrame(frame);
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+  status.textContent = 'WebGPU active · procedural volume';
+  requestAnimationFrame(frame);
+}
+
+start().catch((error: unknown) => {
+  console.error(error);
+  status.textContent = error instanceof Error ? error.message : 'WebGPU startup failed.';
+});
