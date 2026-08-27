@@ -9,10 +9,9 @@
 int main() {
     const isoviz::RenderSettings settings{};
 
-    std::cout << "IsoViz native scaffold\n"
+    std::cout << "IsoViz CUDA reference\n"
               << "resolution: " << settings.width << 'x' << settings.height << '\n'
-              << "CUDA backend: " << (ISOVIZ_ENABLE_CUDA ? "enabled" : "disabled") << '\n'
-              << "Vulkan backend: " << (ISOVIZ_ENABLE_VULKAN ? "enabled" : "disabled") << '\n';
+              << "CUDA backend: " << (ISOVIZ_ENABLE_CUDA ? "enabled" : "disabled") << '\n';
 
     const auto reference = isoviz::make_reference_volume(32);
     std::cout << "reference volume: " << reference.voxel_count() << " voxels\n";
@@ -27,8 +26,5 @@ int main() {
     if (max_error > 2.0e-5F) return 2;
 #endif
 
-#if ISOVIZ_ENABLE_VULKAN
-    std::cout << "Vulkan device: " << isoviz::vulkan_device_name() << '\n';
-#endif
     return 0;
 }

@@ -2,6 +2,10 @@ struct Uniforms {
   resolution: vec2f,
   time: f32,
   isoValue: f32,
+  voxelStep: f32,
+  _padding0: f32,
+  _padding1: f32,
+  _padding2: f32,
 }
 
 @group(0) @binding(0) var<uniform> uniforms: Uniforms;
@@ -29,7 +33,7 @@ fn sampleVolume(p: vec3f) -> f32 {
 }
 
 fn normalAt(p: vec3f) -> vec3f {
-  let e = 1.0 / 64.0;
+  let e = uniforms.voxelStep;
   let dx = sampleVolume(p + vec3f(e, 0.0, 0.0)) - sampleVolume(p - vec3f(e, 0.0, 0.0));
   let dy = sampleVolume(p + vec3f(0.0, e, 0.0)) - sampleVolume(p - vec3f(0.0, e, 0.0));
   let dz = sampleVolume(p + vec3f(0.0, 0.0, e)) - sampleVolume(p - vec3f(0.0, 0.0, e));

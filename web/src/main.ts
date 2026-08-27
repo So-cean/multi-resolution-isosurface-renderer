@@ -1,6 +1,6 @@
 import './style.css';
 import shaderSource from './shader.wgsl?raw';
-import { createReferenceVolume } from './volume';
+import { loadIvol, volumeToRgba8 } from './ivol';
 
 function requireElement<T extends Element>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -30,11 +30,13 @@ async function start(): Promise<void> {
   if (!maybeContext) throw new Error('Could not create a WebGPU canvas context.');
   const context: GPUCanvasContext = maybeContext;
 
+  status.textContent = 'Loading shared IVOL asset…';
+  const denseVolume = await loadIvol(`${import.meta.env.BASE_URL}assets/reference.ivol`);
+  const volume = volumeToRgba8(denseVolume);
   const format = navigator.gpu.getPreferredCanvasFormat();
-  const volume = createReferenceVolume(64);
   const volumeTexture = device.createTexture({
     label: 'reference scalar volume',
-    size: [volume.size, volume.size, volume.size],
+    size: [volume.width, volume.height, volume.depth],
     dimension: '3d',
     format: 'rgba8unorm',
     usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST,
@@ -42,8 +44,8 @@ async function start(): Promise<void> {
   device.queue.writeTexture(
     { texture: volumeTexture },
     volume.rgba8,
-    { bytesPerRow: volume.size * 4, rowsPerImage: volume.size },
-    [volume.size, volume.size, volume.size],
+    { bytesPerRow: volume.width * 4, rowsPerImage: volume.height },
+    [volume.width, volume.height, volume.depth],
   );
   const volumeSampler = device.createSampler({
     label: 'trilinear volume sampler',
@@ -55,7 +57,7 @@ async function start(): Promise<void> {
   });
   const uniformBuffer = device.createBuffer({
     label: 'frame uniforms',
-    size: 16,
+    size: 32,
     usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
   });
 
@@ -90,7 +92,16 @@ async function start(): Promise<void> {
     device.queue.writeBuffer(
       uniformBuffer,
       0,
-      new Float32Array([canvas.width, canvas.height, (now - startedAt) / 1000, isoValue]),
+      new Float32Array([
+        canvas.width,
+        canvas.height,
+        (now - startedAt) / 1000,
+        isoValue,
+        1 / Math.max(volume.width, volume.height, volume.depth),
+        0,
+        0,
+        0,
+      ]),
     );
 
     const encoder = device.createCommandEncoder({ label: 'frame encoder' });
@@ -112,7 +123,7 @@ async function start(): Promise<void> {
 
   resize();
   window.addEventListener('resize', resize);
-  status.textContent = `WebGPU active · ${volume.size}³ volume texture`;
+  status.textContent = `WebGPU active · ${volume.width}×${volume.height}×${volume.depth} IVOL`;
   requestAnimationFrame(frame);
 }
 

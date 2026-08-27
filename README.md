@@ -1,18 +1,19 @@
 # IsoViz
 
-IsoViz is a clean-room modernization of a 2022 computer graphics course project on ray-traced, multi-resolution iso-surface rendering. The project targets three GPU backends:
+[Live WebGPU demo](https://so-cean.github.io/multi-resolution-isosurface-renderer/)
+
+IsoViz is a clean-room modernization of a 2022 computer graphics course project on ray-traced, multi-resolution iso-surface rendering. The project uses two focused GPU backends:
 
 - CUDA for native performance experiments and a high-throughput reference backend;
-- Vulkan compute for portable native rendering;
 - WebGPU/WGSL for an interactive browser release.
 
-The repository now includes a deterministic CPU volume reference, a versioned dense interchange format, a CUDA volume-generation path checked against the CPU result, Vulkan physical-device initialization, and a runnable WebGPU 3D-texture ray marcher. OpenVDB ingestion, sparse brick conversion, multi-resolution traversal, and full native rendering will be added incrementally.
+The repository now includes a deterministic CPU volume reference, a versioned dense interchange format, a CUDA volume-generation path checked against the CPU result, and a runnable WebGPU 3D-texture ray marcher. OpenVDB ingestion, sparse brick conversion, multi-resolution traversal, and a CUDA reference ray marcher will be added incrementally.
 
 ## Current milestone
 
 - `IVOL` v1 float32 volume read/write and trilinear CPU sampling;
+- a native `isoviz_volume_tool` for deterministic IVOL generation and inspection;
 - CUDA generation of the shared reference field with CPU/GPU error measurement;
-- Vulkan instance creation and discrete-GPU selection;
 - WebGPU upload of a `64³` scalar texture, box intersection, iso-crossing refinement, gradient normals, and interactive iso-value control;
 - native, web, and data-layout tests in CI.
 
@@ -46,10 +47,17 @@ cmake -S . -B build
 cmake --build build
 ```
 
-CUDA and Vulkan integration points are opt-in:
+Generate or inspect an IVOL asset with the native tool:
 
 ```sh
-cmake -S . -B build -DISOVIZ_ENABLE_CUDA=ON -DISOVIZ_ENABLE_VULKAN=ON
+./build/native/isoviz_volume_tool generate web/public/assets/reference.ivol 64
+./build/native/isoviz_volume_tool inspect web/public/assets/reference.ivol
+```
+
+The CUDA integration is opt-in:
+
+```sh
+cmake -S . -B build -DISOVIZ_ENABLE_CUDA=ON
 ```
 
 See [Architecture](docs/ARCHITECTURE.md) and [Roadmap](docs/ROADMAP.md) for the planned migration.
