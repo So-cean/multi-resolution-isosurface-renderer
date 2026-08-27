@@ -10,7 +10,8 @@
 
 - [ ] Formalize camera, transfer-function, interpolation, and compositing behavior.
 - [x] Add a deterministic CPU scalar-field and trilinear-sampling reference.
-- [ ] Add CPU reference images and image-difference tests.
+- [x] Add a deterministic multi-resolution CPU reference renderer and checked-in reference image.
+- [ ] Add cross-backend image-difference tests against the CPU reference.
 - [ ] Port the original small VDB-derived scenes.
 
 ## M2 · Data pipeline

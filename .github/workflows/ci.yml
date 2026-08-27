@@ -17,6 +17,8 @@ jobs:
         run: ctest --test-dir build --output-on-failure
       - name: Native smoke test
         run: ./build/native/isoviz_native
+      - name: CPU reference render
+        run: ./build/native/isoviz_cpu_render ./build/cpu-ci.png 96 96 1
       - name: Inspect generated volume
         run: ./build/native/isoviz_volume_tool inspect ./build/native/generated-test.ivol
 

@@ -17,3 +17,4 @@ Thumbs.db
 # Generated datasets and captures
 assets/generated/
 captures/
+artifacts/
